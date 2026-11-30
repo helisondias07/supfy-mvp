@@ -6,6 +6,39 @@ MVP demonstrativo: mensagens de pedido em texto livre viram itens estruturados e
 
 Não há dados pessoais, resultados de piloto nem métricas de negócio reais neste repositório.
 
+## O que está implantado
+
+- **Demo pública:** https://supfy-mvp.vercel.app (build deste repositório, sem backend de produção).
+- **Dados:** catálogo, clientes e pedidos são sintéticos e vivem na sessão do navegador.
+- **n8n:** opcional. Sem `N8N_WEBHOOK_URL`, o parser local assume e a UI mostra o motivo do fallback.
+- **Não faz:** não envia mensagem por WhatsApp, não confirma pedido em ERP nem baixa estoque real.
+- **Cenários verificados:** os quatro cenários abaixo são checados por `npm test` na transcrição
+  automática (`src/lib/__tests__/demo-transcript.test.ts`).
+
+| Cenário | Mensagem | Resultado esperado |
+| --- | --- | --- |
+| Pedido válido | 5 caixas de leite, 10 refrigerantes 2L e 10 kg de arroz | 3 itens validados; total vem do catálogo; fila de revisão vazia |
+| Exceções mistas | 20 caixas de leite sem lactose e 5 fardos de água | Água validada; leite sem lactose em revisão (fora do catálogo) |
+| Estoque insuficiente | 200 refrigerantes 2L | Item bloqueado; a quantidade pedida não é confirmada |
+| Unidade divergente | 3 kg de leite integral | Item em revisão humana por unidade fora do catálogo |
+
+## Caso de automação sem LLM
+
+O problema: pedido em texto livre erra item, unidade e preço. A decisão de projeto foi não colocar
+um LLM no caminho crítico. O fluxo tem quatro passos determinísticos:
+
+1. **Parser** (`src/lib/order-parser.ts`): regex e normalização de unidade, sem chamada externa.
+2. **Catálogo** (`src/lib/catalog-data.ts`): preço, unidade e estoque são a fonte; o parser não
+   decide valores.
+3. **Validação** (`src/lib/order-validation.ts`): cada item vira `Validado`, `Estoque insuficiente`,
+   `Produto não encontrado` ou `Revisão humana`.
+4. **Operador**: só item validado pode ser confirmado; exceção vai para a fila local.
+
+O n8n, quando configurado, repete o mesmo contrato (`docs/n8n-setup.md`); se ele falhar ou der
+timeout, o parser local assume e a UI marca `fallbackReason`. Nenhum caminho confirma pedido sozinho.
+Limites: linguagem muito fora dos padrões cobertos pelos testes erra; estoque e pedidos morrem com a
+aba; não há métrica de tempo ou retrabalho medida neste repositório.
+
 ## Problema de negócio
 
 Pedidos chegam por mensagem, com quantidade, apelido de produto e unidade informal. Conferir isso na mão gera retrabalho. O recorte deste case é: estruturar a mensagem, recusar o que o catálogo não confirma e deixar exceção com operador.
@@ -60,7 +93,7 @@ Browser → POST /api/orders
 - Vitest e GitHub Actions
 - n8n via JSON importável + HTTP opcional
 
-Não fazem parte deste projeto (embora apareçam em outros contextos): Postgres, Prisma, Redis, FastAPI, RAG, Playwright, deploy em produção.
+Não fazem parte do caminho de produção deste projeto: Postgres, Prisma, Redis, FastAPI, RAG, Playwright e integração real de WhatsApp. A demo na Vercel é pública e sintética.
 
 ## Variáveis de ambiente
 

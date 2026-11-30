@@ -20,7 +20,9 @@ export function loadSupfyWorkflow(): N8nWorkflow {
 }
 
 export function loadN8nCode(fileName: "validate-input.js" | "interpret-order.js") {
-  return readFileSync(join(process.cwd(), "n8n/code", fileName), "utf8");
+  // Normaliza o fim de linha: o checkout no Windows grava CRLF e o workflow
+  // versionado guarda LF, o que fazia a comparação falhar sem diferença real.
+  return readFileSync(join(process.cwd(), "n8n/code", fileName), "utf8").replace(/\r\n/g, "\n");
 }
 
 export function runN8nCode(
