@@ -11,6 +11,7 @@ import { PriceEditor } from "@/components/price-editor";
 import { ProductCatalog } from "@/components/product-catalog";
 import { RecentOrders } from "@/components/recent-orders";
 import { ResultSection } from "@/components/result-section";
+import { ScenarioTable } from "@/components/scenario-table";
 import { ReviewQueue } from "@/components/review-queue";
 import { ToastStack } from "@/components/ui/toast";
 import { catalogNotice, getProductStatus, initialCatalog } from "@/lib/catalog-data";
@@ -374,6 +375,8 @@ export default function Home() {
           </div>
         </section>
 
+        <ScenarioTable />
+
         <ArchitecturePanel />
         <ReviewQueue tickets={reviewTickets} onResolve={handleResolveTicket} />
         <RecentOrders orders={recentOrders} />
@@ -381,8 +384,9 @@ export default function Home() {
         <ResultSection />
 
         <footer className="py-8 text-center text-sm text-slate-500">
-          Ambiente demonstrativo local. Sem deploy, sem disparo de n8n real neste repositório e sem
-          dados pessoais.
+          Demo pública com dados sintéticos. Não envia mensagem por WhatsApp nem confirma pedido em
+          nenhum sistema real; o estoque vive só nesta sessão do navegador. O n8n é opcional e, se
+          não responder, o parser local assume o mesmo contrato.
         </footer>
       </main>
     </>
